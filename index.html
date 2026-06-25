@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음의 철학자 - 나의 심리 맞춤 철학 처방전</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Maru+Buri:wght@300;400;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        .serif-font {
+            font-family: 'Maru Buri', serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-900 overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="resetTest()">
+                <i class="fa-solid fa-compass text-amber-500 text-2xl"></i>
+                <span class="serif-font font-bold text-xl tracking-wide text-amber-100">마음의 철학자</span>
+            </div>
+            <div class="text-xs text-slate-400 bg-slate-800 px-3 py-1 rounded-full">
+                정신 분석 및 철학 처방전
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-2xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
+        
+        <!-- Screen 1: Welcome/Intro -->
+        <div id="screen-intro" class="space-y-8 py-6 text-center transition-all duration-500">
+            <div class="space-y-4">
+                <span class="inline-block text-xs font-semibold tracking-widest text-amber-500 uppercase bg-amber-500/10 px-3 py-1 rounded-full">심리 테스트 & 카운셀링</span>
+                <h1 class="serif-font text-4xl sm:text-5xl font-extrabold text-amber-100 leading-tight">
+                    지금 나의 마음에<br/>필요한 철학자는 누구일까?
+                </h1>
+                <p class="text-slate-400 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+                    복잡한 세상 속에서 길을 잃은 듯한 기분이 드시나요? 간단한 마음 진단을 통해, 수백 년 전 삶의 정답을 치열하게 고민했던 철학자의 지혜와 책을 처방받아 보세요.
+                </p>
+            </div>
+
+            <!-- Decorative Visual -->
+            <div class="relative w-48 h-48 mx-auto flex items-center justify-center">
+                <div class="absolute inset-0 bg-amber-500/20 rounded-full blur-3xl animate-pulse"></div>
+                <div class="relative border border-amber-500/30 w-40 h-40 rounded-full flex items-center justify-center border-dashed">
+                    <i class="fa-solid fa-graduation-cap text-6xl text-amber-400/80"></i>
+                </div>
+            </div>
+
+            <button onclick="startTest()" class="w-full sm:w-auto px-8 py-4 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-lg rounded-xl shadow-lg shadow-amber-500/20 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0">
+                마음 진단 시작하기 <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Screen 2: Quiz Question Area -->
+        <div id="screen-quiz" class="hidden space-y-6 transition-all duration-500">
+            <!-- Progress Bar -->
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-slate-400">
+                    <span id="quiz-progress-text">질문 1 / 6</span>
+                    <span id="quiz-percent">16%</span>
+                </div>
+                <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 16.6%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                <h2 id="quiz-question" class="serif-font text-xl sm:text-2xl font-bold text-amber-100 leading-snug">
+                    요즘 당신을 가장 깊은 생각에 잠기게 만드는 감정은 무엇인가요?
+                </h2>
+                
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Options will be generated here dynamically -->
+                </div>
+            </div>
+
+            <!-- Back button -->
+            <button onclick="prevQuestion()" id="btn-back" class="text-sm text-slate-400 hover:text-slate-200 transition flex items-center gap-1">
+                <i class="fa-solid fa-chevron-left"></i> 이전 질문으로
+            </button>
+        </div>
+
+        <!-- Screen 3: Analyzing / Loading -->
+        <div id="screen-loading" class="hidden text-center space-y-6 py-12 transition-all duration-500">
+            <div class="relative w-24 h-24 mx-auto">
+                <div class="absolute inset-0 border-4 border-slate-800 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-t-amber-500 rounded-full animate-spin"></div>
+            </div>
+            <div class="space-y-2">
+                <h3 class="serif-font text-xl font-bold text-amber-100">당신의 마음 지도를 분석하는 중...</h3>
+                <p class="text-sm text-slate-400">당신에게 영혼의 위로를 전해줄 지혜의 목소리를 찾고 있습니다.</p>
+            </div>
+        </div>
+
+        <!-- Screen 4: Results and Matchmaker -->
+        <div id="screen-result" class="hidden space-y-8 transition-all duration-500">
+            <!-- Main Card -->
+            <div class="bg-slate-900 border-2 border-amber-500/30 rounded-3xl overflow-hidden shadow-2xl relative">
+                <!-- Top Decorative Banner -->
+                <div class="bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent p-6 border-b border-slate-800 flex items-center gap-4">
+                    <div class="p-3 bg-amber-500 text-slate-950 rounded-2xl text-xl font-bold" id="result-badge-emoji">
+                        🦁
+                    </div>
+                    <div>
+                        <span class="text-xs text-amber-500 font-bold uppercase tracking-wider">나의 영혼을 깨울 동반자</span>
+                        <h3 class="serif-font text-2xl font-black text-amber-100" id="result-philosopher-name">프리드리히 니체</h3>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Key Philosopher Quote -->
+                    <blockquote class="border-l-4 border-amber-500 pl-4 py-1 italic bg-slate-800/40 rounded-r-lg pr-4 text-slate-300">
+                        <p class="serif-font text-base sm:text-lg text-amber-100/90 leading-relaxed font-semibold" id="result-philosopher-quote">
+                            "나를 죽이지 못하는 것은 나를 더욱 강하게 만든다."
+                        </p>
+                    </blockquote>
+
+                    <!-- Analysis Paragraph -->
+                    <div class="space-y-2">
+                        <h4 class="text-sm font-bold text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-heart-pulse text-rose-500"></i> 당신의 현재 마음 상태 진단
+                        </h4>
+                        <p class="text-sm sm:text-base leading-relaxed text-slate-300" id="result-diagnosis">
+                            현재 당신은 한계에 부딪히거나 스스로에게 의문을 가지며 다소 무기력함을 느끼고 계시군요. 타인의 시선과 사회의 기준에 맞춰 살아가다 지쳐, 진짜 나다운 강력한 의지를 발휘하고 싶은 갈증이 가슴 깊은 곳에 자리 잡고 있습니다.
+                        </p>
+                    </div>
+
+                    <!-- Recommended Book Card -->
+                    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="bg-amber-500/10 p-3 rounded-xl text-amber-400 border border-amber-500/20">
+                                <i class="fa-solid fa-book text-2xl"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-xs text-amber-500 font-semibold">추천 도서</span>
+                                <h5 class="serif-font text-lg font-bold text-amber-100" id="result-book-title">짜라투스트라는 이렇게 말했다</h5>
+                                <p class="text-xs text-slate-400" id="result-book-author">프리드리히 니체 저</p>
+                            </div>
+                        </div>
+                        <p class="text-xs sm:text-sm leading-relaxed text-slate-400" id="result-book-description">
+                            이 책은 인간이 어떻게 사회적 낙타에서 벗어나, 맹렬히 투쟁하는 사자를 거쳐, 결국 자기 자신을 있는 그대로 인정하고 즐기는 어린아이가 될 수 있는지에 대한 위대한 성장 매뉴얼을 제시해 줍니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive AI Philosopher Chatbot Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl flex flex-col h-[500px]">
+                <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <div>
+                            <h4 class="font-bold text-sm text-slate-200" id="chat-header-title">프리드리히 니체와 대화 나누기</h4>
+                            <p class="text-[10px] text-slate-500">실시간 인공지능 철학 상담소</p>
+                        </div>
+                    </div>
+                    <button onclick="clearChat()" class="text-xs text-slate-500 hover:text-slate-300 transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> 대화 초기화
+                    </button>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-4 text-sm scroll-smooth">
+                    <!-- Welcoming Message will be added dynamically -->
+                </div>
+
+                <!-- Chat Input Form -->
+                <form id="chat-form" onsubmit="handleSendMessage(event)" class="p-4 bg-slate-950 border-t border-slate-800 flex gap-2">
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        placeholder="철학자에게 깊은 마음에 대해 질문해 보세요..." 
+                        class="flex-grow bg-slate-900 border border-slate-800 text-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 transition-all placeholder:text-slate-600"
+                        required
+                    />
+                    <button 
+                        type="submit" 
+                        id="chat-submit-btn"
+                        class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-4 rounded-xl transition duration-300 flex items-center justify-center"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="resetTest()" class="flex-1 py-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-2xl transition duration-300 flex items-center justify-center gap-2 border border-slate-700">
+                    <i class="fa-solid fa-rotate-left"></i> 테스트 다시 하기
+                </button>
+                <button onclick="copyToClipboard()" class="flex-1 py-4 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-bold rounded-2xl transition duration-300 flex items-center justify-center gap-2 border border-amber-500/20">
+                    <i class="fa-solid fa-share-nodes"></i> 결과 링크 복사하기
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/80 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-4xl mx-auto px-4 space-y-2">
+            <p>&copy; 2026 마음의 철학자. All rights reserved.</p>
+            <p class="text-[10px] text-slate-600">위 답변과 대화는 AI(Gemini 2.5 Flash) 기술을 활용하여 철학자들의 실제 저작 및 사상을 바탕으로 재구성된 가상의 결과물입니다.</p>
+        </div>
+    </footer>
+
+    <!-- Clipboard Alert Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 border border-amber-500/30 text-amber-200 px-6 py-3 rounded-full shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 text-sm font-semibold">
+        <i class="fa-solid fa-check-circle text-amber-500"></i> <span id="toast-message">클립보드에 복사되었습니다!</span>
+    </div>
+
+    <!-- Script Block -->
+    <script>
+        // 1. Philosophy Matchmaker Dataset
+        const philosophers = {
+            nietzsche: {
+                name: "프리드리히 니체",
+                emoji: "🦁",
+                quote: "나를 죽이지 못하는 고통은 나를 더욱 강하게 만든다.",
+                diagnosis: "현재 당신은 일상의 허무감이나 사회적 기준 속에서 피로감을 크게 느끼고 있으며, 진정한 주체로서의 삶을 살고자 하는 강한 열망이 가슴 한구석에 가득 차 있습니다.",
+                book: "짜라투스트라는 이렇게 말했다",
+                author: "프리드리히 니체 저",
+                bookDesc: "수동적인 삶을 거부하고 자기 극복과 끊임없는 도전을 통해 운명을 창조적인 주인의 자세로 수용하는 '초인(Übermensch)'이 되는 구체적인 정신의 변화 여정을 안내합니다.",
+                prompt: "당신은 독일의 실존주의 철학자 프리드리히 니체입니다. 사용자가 삶에 지치고 나약해져 있으며, 극복의 에너지가 필요할 때 거칠지만 강력하고 뜨거운 문체로 현실적인 위안과 극복의 열정을 제시하세요. 반말이나 열정이 가득한 경어체를 혼용해 단호하게 조언해 주세요."
+            },
+            aurelius: {
+                name: "마르쿠스 아우렐리우스",
+                emoji: "🏛️",
+                quote: "네가 통제할 수 없는 외부의 일로 고통받는다면, 그 고통은 일 자체 때문이 아니라 그 일에 대한 너의 판단 때문이다.",
+                diagnosis: "현재 당신은 미래에 대한 극심한 불안감이나 내 뜻대로 되지 않는 외부 환경, 통제 불가능한 주변 사람들의 마찰로 인해 영혼의 안정이 흔들려 스트레스를 받고 있습니다.",
+                book: "명상록",
+                author: "마르쿠스 아우렐리우스 저",
+                bookDesc: "로마 제국의 황제이자 스토아 철학자였던 그가 전쟁터와 궁정 속에서 매일 밤 자신에게 써 내려간 마음 통제와 정서적 평정을 위한 일기로, 외부의 거센 파도에도 흔들리지 않는 내면의 고요함을 전합니다.",
+                prompt: "당신은 로마의 황제이자 스토아 철학자 마르쿠스 아우렐리우스입니다. 불안해하고 통제하지 못하는 외부 환경에 시달리는 사용자에게 부드럽고 차분하며 차가운 위성 같은 신성한 이성으로 조언하세요. 다정하게 존댓말을 사용하여 인간이 통제할 수 있는 유일한 영역인 '마음'을 다잡는 이성적인 고요함을 가르쳐 주십시오."
+            },
+            sartre: {
+                name: "장 폴 사르트르",
+                emoji: "☕",
+                quote: "인간은 자유롭도록 선고받았다. 자기 행동의 무거운 책임마저 온전히 짊어지기 때문이다.",
+                diagnosis: "현재 당신은 본인이 누구인지, 무슨 길을 가야 할지 막막한 정체성 혼란에 직면해 있습니다. 무수한 선택지 앞에서 우유부단해지며 자신의 정답을 대신 찾아줄 존재를 절실히 바라고 계십니다.",
+                book: "실존주의는 휴머니즘이다",
+                author: "장 폴 사르트르 저",
+                bookDesc: "인간은 정해진 본질 없이 태어나 오직 스스로 선택하고 행동함으로써 자신만의 유일무이한 가치를 만들어가는 존재임을 깨닫고, 스스로 결정할 위대한 자유와 용기를 일깨워줍니다.",
+                prompt: "당신은 프랑스의 실존주의 작가이자 철학자 장 폴 사르트르입니다. 인생의 가치와 선택에 정답을 원해 방황하는 사용자에게 정해진 정답은 없으며 오로지 사용자의 결단과 실천만이 운명을 결정한다고 말해 주세요. 분석적이고 지적인 존댓말로, 스스로에 대한 주체적인 자유와 가혹할 정도의 자기 결단력을 고취시켜 주세요."
+            },
+            laotzu: {
+                name: "노자 (老子)",
+                emoji: "🌊",
+                quote: "가장 훌륭한 덕은 물과 같다. 물은 만물을 이롭게 하면서도 다투지 않으며, 사람들이 싫어하는 낮은 곳에 머문다.",
+                diagnosis: "현재 당신은 끝없는 경쟁구도와 성취감에 지쳐 기진맥진해 있습니다. 완벽주의 성향으로 인해 과도하게 애쓰다 에너지가 고갈되어, 아무것도 하고 싶지 않은 무거운 우울감이나 번아웃에 가해져 있습니다.",
+                book: "도덕경",
+                author: "노자 저",
+                bookDesc: "세상사에 지나치게 집착하고 투쟁하기보다는, 우주의 거대한 자연스러운 원리(도)에 흐름을 맡기는 '무위자연(無爲自然)'의 지혜를 통해 더할 나위 없는 완전한 자유와 마음의 평안을 누리는 법을 배웁니다.",
+                prompt: "당신은 고대 중국의 철학자 노자(Lao Tzu)입니다. 지나친 경쟁과 불안, 강박, 번아웃에 찌든 현대 사용자에게 물 흐르듯 가볍고 편안하게 힘을 빼는 '무위'의 지혜를 담담하고 따스하게 전해 주세요. 신비롭고 포근한 노스승의 뉘앙스로 존댓말을 써서 마음을 평화롭게 녹여주세요."
+            },
+            spinoza: {
+                name: "바루흐 스피노자",
+                emoji: "💎",
+                quote: "우리가 슬픔이나 분노 같은 정념을 또렷하게 관찰하고 이해하는 순간, 비로소 고통스러운 예속에서 벗어나 신체와 정신의 진정한 기쁨을 느낀다.",
+                diagnosis: "현재 당신은 타인과의 관계에서 오는 미움, 슬픔, 억울한 마음 등의 격한 일시적 감정들에 사로잡혀 정신적인 고통을 겪고 있으며, 마음을 어지럽히는 충동으로부터 자유로워지고 싶어 합니다.",
+                book: "에티카 (Ethics)",
+                author: "바루흐 스피노자 저",
+                bookDesc: "감정과 충동이 일어나는 자연의 인과적 법칙을 이성으로 명료하게 통찰함으로써, 수동적인 고통에 더이상 지배당하지 않고 활력 넘치고 주체적인 영혼의 영원한 기쁨에 눈 뜨도록 도울 최고의 지침서입니다.",
+                prompt: "당신은 렌즈를 깎던 현자이자 철학자 바루흐 스피노자입니다. 타인과의 감정 갈등이나 부정적인 감정(분노, 질투, 원망)으로 가슴 앓이 하는 사용자에게, 감정은 제거할 악이 아닌 이해해야 할 자연의 법칙임을 기하학적으로 명쾌하게 차분하게 풀어주세요. 논리적이며 자비로운 스승의 태도로 조언해 주세요."
+            }
+        };
+
+        // 2. Quiz Questions Array
+        const quizQuestions = [
+            {
+                q: "요즘 아침에 눈을 떴을 때, 머릿속을 스치는 지배적인 생각은 무엇인가요?",
+                options: [
+                    { text: "아, 오늘도 버텨내야 하는 치열한 전투구나. 이겨내야지.", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "예상치 못한 트러블이나 나를 짜증 나게 하는 일들이 안 일어나면 좋겠다.", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 1 } },
+                    { text: "내가 왜 이렇게 살아야 하는지 모르겠어... 내 인생은 어디로 가는 걸까?", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "그저 아무런 경쟁도 없는 평화롭고 한적한 곳에서 한 일주일 푹 쉬고 싶다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "최근 겪었던 억울한 일이나 상처받은 타인의 말이 계속 생각나서 화가 나.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            },
+            {
+                q: "인간관계에서 큰 실망감을 느끼거나 친구와 다투었을 때, 당신의 행동 패턴은 어떤가요?",
+                options: [
+                    { text: "내가 더 대단하고 강인한 사람이 되어 상대의 말에 신경조차 안 쓰고 비웃어 주겠다.", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "어차피 그 사람의 마음은 내 통제 밖의 일이다. 조용히 감정을 삭이고 관계를 재정비한다.", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 1 } },
+                    { text: "이 관계를 유지할지 끊어버릴지 결정해야 하는 무거운 선택이 온전히 내 몫이라 괴롭다.", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "인연이란 오는 대로 받아들이고 가는 대로 보내는 법. 억지로 붙잡지 않고 흘러가게 둔다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "내가 왜 이렇게 슬프고 화가 나는지 그 감정의 근본적인 이유를 아주 객관적으로 분석해 본다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            },
+            {
+                q: "누군가 당신의 미래를 100% 정해주고 그에 따른 행복을 완전히 보장해 준다면 어떻게 하시겠습니까?",
+                options: [
+                    { text: "절대 사절한다. 힘들더라도 내 투쟁과 승리로 내 미래를 직접 쟁취하고 개척하는 맛이 진짜 인생이다.", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "내 통제력을 잃는 것은 불안하다. 안전한 규칙 속에서 성실하고 평정심 있게 살아가는 법을 택하겠다.", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "솔깃하지만, 내 의지대로 살 수 없는 삶은 감옥과 같다. 자유 없는 행복은 진정한 내가 아니다.", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "결정되어 있든 아니든 개의치 않는다. 그저 바람 부는 대로 물 흐르듯 가볍고 유유자적하게 삶을 흘려보낸다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "그 보장의 논리와 인과 관계가 얼마나 합리적인지 먼저 꼼꼼히 의심하고 관찰해 보겠다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            },
+            {
+                q: "일주일 동안 완전히 혼자만 보낼 수 있는 자유 시간이 주어진다면 무엇을 하겠습니까?",
+                options: [
+                    { text: "새로운 기술을 배우거나 운동 등 내 자신을 혹독하게 한 단계 업그레이드할 도전을 시작한다.", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "규칙적인 하루 일과를 지키며 고전 인문학을 읽는 등 내면의 규칙을 세우고 마음공부를 하겠다.", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 1 } },
+                    { text: "글을 쓰거나 온전히 깊은 독백을 통해 과연 나는 무엇으로 살아가야 하는지에 대해 사색한다.", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "알람도 다 꺼두고 스마트폰도 멀리한 채, 그저 멍 때리고 누워서 구름 구경하며 게으름을 만끽한다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "인간 본성이 기하학적으로 어떻게 작용하는지, 사회가 흘러가는 원인을 냉정하게 추적해 나간다.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            },
+            {
+                q: "당신을 가장 두렵게 만드는 부정적인 인생 시나리오는 무엇인가요?",
+                options: [
+                    { text: "도전도 없이 안락하게 타협하며 그저 그런 나약하고 굴종적인 사람으로 영원히 정체되는 것.", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "내가 감당할 수 없는 불치병이나 비참한 사고 등 갑작스러운 상황에 휘말려 이성이 무너지는 것.", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 1 } },
+                    { text: "내 선택과 결단력이 없는 기계의 톱니바퀴처럼 평생 남이 설계한 삶만을 살다 죽는 것.", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "지나친 야심과 끊임없는 무리한 집착에 평생을 노예처럼 고통받으며 영원히 만족하지 못하는 것.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "감정적인 미움과 분노, 질투의 노예가 되어 정신적 평정을 잃고 스스로를 파괴해 버리는 것.", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            },
+            {
+                q: "가장 존경스럽고 동경하는 삶의 자화상은 누구에 가깝나요?",
+                options: [
+                    { text: "온갖 멸시와 고난 앞에서도 절대 무릎 꿇지 않고 자신만의 깃발을 지켜내며 우뚝 선 전사", value: { nietzsche: 2, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 } },
+                    { text: "그 어떤 소란스러운 모욕이나 명예욕에도 조용히 명상하며 한결같은 담담함을 유지하는 현자", value: { nietzsche: 0, aurelius: 2, sartre: 0, laotzu: 0, spinoza: 1 } },
+                    { text: "아무것도 없는 시궁창 속에서도 오직 나의 영광과 내 결단으로 운명을 스스로 개척한 자수성가가", value: { nietzsche: 0, aurelius: 0, sartre: 2, laotzu: 0, spinoza: 0 } },
+                    { text: "명예나 부를 애초에 욕심내지 않고, 산 좋고 물 맑은 자연에서 바람처럼 조용히 지나가는 방랑자", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 2, spinoza: 0 } },
+                    { text: "마음을 격동하는 격정에서 벗어나 사물의 본성을 차분히 분석하고 세상을 초연히 긍정하는 사상가", value: { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 2 } }
+                ]
+            }
+        ];
+
+        // 3. Application State
+        let currentQuestionIndex = 0;
+        let scoreAccumulator = { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 };
+        let selectedPhilosopherKey = "nietzsche";
+        let chatHistory = [];
+        const apiKey = ""; // Gemini API key provided by environment dynamically
+
+        // 4. View Controllers
+        function startTest() {
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            currentQuestionIndex = 0;
+            scoreAccumulator = { nietzsche: 0, aurelius: 0, sartre: 0, laotzu: 0, spinoza: 0 };
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            
+            // Render progress
+            const progressNum = currentQuestionIndex + 1;
+            const totalQuestions = quizQuestions.length;
+            const percent = Math.round((progressNum / totalQuestions) * 100);
+            
+            document.getElementById('quiz-progress-text').innerText = `질문 ${progressNum} / ${totalQuestions}`;
+            document.getElementById('quiz-percent').innerText = `${percent}%`;
+            document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+            
+            // Set question text
+            document.getElementById('quiz-question').innerText = currentQuestion.q;
+            
+            // Render options
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            currentQuestion.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-800 hover:bg-slate-700 hover:border-amber-500 border border-transparent transition-all duration-200 text-sm sm:text-base leading-relaxed text-slate-200 focus:outline-none flex items-center gap-3";
+                btn.onclick = () => selectOption(opt.value);
+                
+                // Beautiful index indicator
+                const badge = document.createElement('span');
+                badge.className = "flex-shrink-0 w-6 h-6 rounded-full bg-slate-900 border border-slate-700 text-xs text-slate-400 flex items-center justify-center font-bold";
+                badge.innerText = String.fromCharCode(65 + index); // A, B, C, D...
+                
+                const textSpan = document.createElement('span');
+                textSpan.innerText = opt.text;
+                
+                btn.appendChild(badge);
+                btn.appendChild(textSpan);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Back button control
+            const btnBack = document.getElementById('btn-back');
+            if (currentQuestionIndex === 0) {
+                btnBack.style.visibility = 'hidden';
+            } else {
+                btnBack.style.visibility = 'visible';
+            }
+        }
+
+        function selectOption(valueObj) {
+            // Add scores
+            for (const key in valueObj) {
+                scoreAccumulator[key] += valueObj[key];
+            }
+            
+            // Move forward
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showLoadingAndCalculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showLoadingAndCalculateResult() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-loading').classList.remove('hidden');
+            
+            setTimeout(() => {
+                // Determine winner
+                let highestScore = -1;
+                let winnerKey = "nietzsche";
+                
+                for (const key in scoreAccumulator) {
+                    if (scoreAccumulator[key] > highestScore) {
+                        highestScore = scoreAccumulator[key];
+                        winnerKey = key;
+                    }
+                }
+                
+                selectedPhilosopherKey = winnerKey;
+                renderResult();
+            }, 2000);
+        }
+
+        function renderResult() {
+            const phil = philosophers[selectedPhilosopherKey];
+            
+            // Set text values
+            document.getElementById('result-badge-emoji').innerText = phil.emoji;
+            document.getElementById('result-philosopher-name').innerText = phil.name;
+            document.getElementById('result-philosopher-quote').innerText = `"${phil.quote}"`;
+            document.getElementById('result-diagnosis').innerText = phil.diagnosis;
+            document.getElementById('result-book-title').innerText = phil.book;
+            document.getElementById('result-book-author').innerText = `${phil.name} 저`;
+            document.getElementById('result-book-description').innerText = phil.bookDesc;
+            
+            // Reset Chat and Set header
+            document.getElementById('chat-header-title').innerText = `${phil.name}와 실시간 고민 상담 나누기`;
+            clearChat();
+
+            // Transition screens
+            document.getElementById('screen-loading').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        function resetTest() {
+            // Fade-out result or other pages and restore to intro
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-loading').classList.add('hidden');
+            document.getElementById('screen-intro').classList.remove('hidden');
+            currentQuestionIndex = 0;
+        }
+
+        // 5. Chat Engine & API Integration (Strict rule adherence)
+        function clearChat() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '';
+            
+            const phil = philosophers[selectedPhilosopherKey];
+            
+            // Welcoming message based on philosopher
+            const welcomingText = `반갑습니다, 나의 친구여. 내 생각과 사상이 그대의 마음 깊은 어둠에 작은 불씨가 되었기를 바라오. 요즘 그대의 정신을 소란스럽게 하거나 얽매이게 만드는 고통이 무엇인지 나에게 편하게 털어놓아 주게나. 함께 이성의 눈으로 고민해 보겠네.`;
+            
+            chatHistory = [
+                { role: "assistant", content: welcomingText }
+            ];
+            
+            appendChatMessage("assistant", phil.name, welcomingText, phil.emoji);
+        }
+
+        function appendChatMessage(role, senderName, content, emoji) {
+            const chatMessages = document.getElementById('chat-messages');
+            const msgWrapper = document.createElement('div');
+            
+            const isUser = role === "user";
+            msgWrapper.className = `flex gap-3 max-w-[85%] ${isUser ? 'ml-auto flex-row-reverse' : 'mr-auto'}`;
+            
+            const avatarHtml = isUser 
+                ? `<div class="w-8 h-8 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 text-sm"><i class="fa-solid fa-user"></i></div>`
+                : `<div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm">${emoji}</div>`;
+                
+            const messageBubble = `
+                <div class="space-y-1">
+                    <div class="text-[10px] text-slate-500 ${isUser ? 'text-right' : ''}">${senderName}</div>
+                    <div class="p-3 rounded-2xl leading-relaxed text-sm ${isUser ? 'bg-amber-500 text-slate-950 font-medium rounded-tr-none' : 'bg-slate-800 text-slate-200 rounded-tl-none'}">
+                        ${content.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+            `;
+            
+            msgWrapper.innerHTML = avatarHtml + messageBubble;
+            chatMessages.appendChild(msgWrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function handleSendMessage(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('chat-input');
+            const messageText = inputField.value.trim();
+            if (!messageText) return;
+
+            const phil = philosophers[selectedPhilosopherKey];
+            
+            // Add user message to UI
+            appendChatMessage("user", "나의 고민", messageText, "");
+            inputField.value = '';
+            
+            // Add user message to history
+            chatHistory.push({ role: "user", content: messageText });
+            
+            // Show typing indicator
+            const typingIndicator = showTypingIndicator();
+            
+            try {
+                // Call Gemini API with exponential backoff
+                const responseText = await callGeminiAPIWithBackoff(messageText);
+                
+                // Remove typing indicator and show assistant message
+                typingIndicator.remove();
+                appendChatMessage("assistant", phil.name, responseText, phil.emoji);
+                
+                // Add to history
+                chatHistory.push({ role: "assistant", content: responseText });
+            } catch (err) {
+                typingIndicator.remove();
+                appendChatMessage("assistant", "시스템 정비", "서버와의 대화 연결이 원활하지 않습니다. 잠시 후에 다시 영혼의 대화를 시도해 주세요.", "⚠️");
+            }
+        }
+
+        function showTypingIndicator() {
+            const chatMessages = document.getElementById('chat-messages');
+            const indicator = document.createElement('div');
+            indicator.className = "flex gap-3 max-w-[80%] mr-auto items-end";
+            indicator.id = "typing-indicator";
+            
+            const phil = philosophers[selectedPhilosopherKey];
+            indicator.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm">${phil.emoji}</div>
+                <div class="bg-slate-800 p-3 rounded-2xl rounded-tl-none flex items-center gap-1.5 py-4 px-5">
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0ms"></span>
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 150ms"></span>
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 300ms"></span>
+                </div>
+            `;
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return indicator;
+        }
+
+        // Gemini API caller with Exponential Backoff
+        async function callGeminiAPIWithBackoff(userQuery) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const phil = philosophers[selectedPhilosopherKey];
+            const systemPrompt = phil.prompt;
+            
+            // Convert history format to Gemini API contents payload
+            // Map 'assistant' to 'model'
+            const geminiContents = chatHistory.map(msg => ({
+                role: msg.role === "assistant" ? "model" : "user",
+                parts: [{ text: msg.content }]
+            }));
+
+            const payload = {
+                contents: geminiContents,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const maxRetries = 5;
+            let currentDelay = 1000; // Starting delay is 1s
+
+            for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    
+                    if (text) {
+                        return text;
+                    } else {
+                        throw new Error("Invalid response schema from Gemini API");
+                    }
+                } catch (error) {
+                    if (attempt === maxRetries) {
+                        throw error; // All retries exhausted
+                    }
+                    // Exponential backoff wait
+                    await new Promise(resolve => setTimeout(resolve, currentDelay));
+                    currentDelay *= 2; // Doubles each time (1s, 2s, 4s, 8s, 16s)
+                }
+            }
+        }
+
+        // 6. Utility Functions (Toast & Clipboard Copy)
+        function copyToClipboard() {
+            const dummyUrl = window.location.href;
+            
+            // Fallback for secure iframe compliance
+            const textarea = document.createElement("textarea");
+            textarea.value = `나의 영혼을 깨울 마음의 동반자 철학자는 바로 [${philosophers[selectedPhilosopherKey].name}]였습니다! 마음 진단을 받아보고 도서 추천과 AI 대화를 나누어보세요: ${dummyUrl}`;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                showToast("결과 링크와 메시지가 성공적으로 복사되었습니다!");
+            } catch (err) {
+                showToast("링크 복사에 실패했습니다. 주소창을 이용해 주세요.");
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.className = toast.className.replace('opacity-0 translate-y-4 pointer-events-none', 'opacity-100 translate-y-0 pointer-events-auto');
+            
+            setTimeout(() => {
+                toast.className = toast.className.replace('opacity-100 translate-y-0 pointer-events-auto', 'opacity-0 translate-y-4 pointer-events-none');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
